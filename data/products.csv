@@ -1,0 +1,6 @@
+﻿product_id,product_name,category,monthly_fee,interest_rate
+PROD001,Thẻ Visa Platinum,Thẻ,150000,0.0
+PROD002,Vay tiêu dùng,Tín dụng,0,0.18
+PROD003,Gửi tiết kiệm 12M,Tiết kiệm,0,0.065
+PROD004,Bảo hiểm nhân thọ,Bảo hiểm,200000,0.0
+PROD005,Ví điện tử,Thanh toán,0,0.0
