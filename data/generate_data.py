@@ -6,8 +6,8 @@ import random
 fake = Faker('vi_VN')
 np.random.seed(42)
 random.seed(42)
-N_CUSTOMERS = 2000
-N_TRANSACTIONS = 50000
+N_CUSTOMERS = 5000
+N_TRANSACTIONS = 500000
 
 # --- Bảng 1: Khách hàng ---
 customers = pd.DataFrame({
@@ -67,7 +67,7 @@ products = pd.DataFrame({
 
 # --- Bảng 5: Đăng ký sản phẩm ---
 cust_ids = customers['customer_id'].tolist()
-n_sub = 3000
+n_sub = N_CUSTOMERS * 2
 subscriptions = pd.DataFrame({
     'sub_id':      [f'SUB{i:05d}' for i in range(1, n_sub+1)],
     'customer_id': [random.choice(cust_ids) for _ in range(n_sub)],
