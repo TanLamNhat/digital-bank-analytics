@@ -39,15 +39,39 @@ accounts = pd.DataFrame({
 })
 
 # --- Bảng 3: Giao dịch ---
-acc_ids = accounts['account_id'].tolist()
-txn_types = ['Chuyển khoản','Thanh toán QR','Nạp tiền','Rút ATM','Thanh toán bill','Mua sắm online']
+# Tạo mapping account_id -> segment
+acc_to_segment = dict(zip(
+    accounts['account_id'],
+    accounts['customer_id'].map(
+        dict(zip(customers['customer_id'], customers['segment']))
+    )
+))
+
+# Amount trung bình theo segment — giống thực tế ngân hàng
+def get_amount(account_id):
+    segment = acc_to_segment.get(account_id, 'Mass')
+    if segment == 'Platinum':
+        return np.round(np.random.exponential(5000000), -3)
+    elif segment == 'Gold':
+        return np.round(np.random.exponential(2000000), -3)
+    elif segment == 'Silver':
+        return np.round(np.random.exponential(1000000), -3)
+    else:
+        return np.round(np.random.exponential(300000), -3)
+
+acc_ids   = accounts['account_id'].tolist()
+txn_types = ['Chuyển khoản','Thanh toán QR','Nạp tiền',
+             'Rút ATM','Thanh toán bill','Mua sắm online']
 txn_type_p = [0.30,0.25,0.15,0.10,0.12,0.08]
+
+# Generate các cột không phụ thuộc amount trước
+txn_account_ids = [random.choice(acc_ids) for _ in range(N_TRANSACTIONS)]
 
 transactions = pd.DataFrame({
     'txn_id':     [f'TXN{i:07d}' for i in range(1, N_TRANSACTIONS+1)],
-    'account_id': [random.choice(acc_ids) for _ in range(N_TRANSACTIONS)],
+    'account_id': txn_account_ids,
     'txn_type':   np.random.choice(txn_types, N_TRANSACTIONS, p=txn_type_p),
-    'amount':     np.round(np.random.exponential(500000, N_TRANSACTIONS), -3),
+    'amount':     [get_amount(acc_id) for acc_id in txn_account_ids],
     'txn_date':   [fake.date_time_between(start_date='-1y', end_date='now')
                     for _ in range(N_TRANSACTIONS)],
     'status':     np.random.choice(['success','failed','pending'],
@@ -55,7 +79,6 @@ transactions = pd.DataFrame({
     'channel':    np.random.choice(['App','Web','ATM','POS'],
                       N_TRANSACTIONS, p=[0.55,0.20,0.15,0.10]),
 })
-
 # --- Bảng 4: Sản phẩm ---
 products = pd.DataFrame({
     'product_id':   ['PROD001','PROD002','PROD003','PROD004','PROD005'],
