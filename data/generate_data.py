@@ -21,10 +21,33 @@ customers = pd.DataFrame({
                        N_CUSTOMERS, p=[0.5,0.3,0.15,0.05]),
     'onboard_date': [fake.date_between(start_date='-3y', end_date='today')
                        for _ in range(N_CUSTOMERS)],
-    'is_churned':  np.random.choice([0,1], N_CUSTOMERS, p=[0.85,0.15]),
     'kyc_status':  np.random.choice(['verified','pending','rejected'],
                        N_CUSTOMERS, p=[0.8,0.15,0.05]),
 })
+
+# Tính churn dựa trên logic thực tế
+def calculate_churn(row):
+    score = 0
+    # KYC chưa verify → dễ churn hơn
+    if row['kyc_status'] == 'pending':
+        score += 2
+    elif row['kyc_status'] == 'rejected':
+        score += 4
+    # Mass segment → dễ churn hơn
+    if row['segment'] == 'Mass':
+        score += 2
+    elif row['segment'] == 'Silver':
+        score += 1
+    # Tuổi trẻ → dễ churn hơn
+    if row['age'] < 25:
+        score += 1
+    # Random factor
+    score += np.random.randint(0, 4)
+    return 1 if score >= 6 else 0
+
+customers['is_churned'] = customers.apply(
+    calculate_churn, axis=1
+)
 
 # --- Bảng 2: Tài khoản ---
 accounts = pd.DataFrame({
