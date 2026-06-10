@@ -30,6 +30,7 @@ and churn prediction.
 
 ## Project Structure
 
+```
 digital-bank-analytics/
 ├── data/
 │   ├── generate_data.py     # Synthetic data generator
@@ -61,15 +62,23 @@ digital-bank-analytics/
 ├── 04_rfm_analysis.png
 └── 05_churn_prediction.png
 
----
+```
 
 ## Dataset Schema
 
 **5 tables, 4 relationships:**
 
-customers ──── accounts ──── transactions
-│
-└──── subscriptions ──── products
+```
+customers (5,000)
+    │
+    ├──── accounts (5,000)
+    │         │
+    │         └──── transactions (500,000)
+    │
+    └──── subscriptions (10,000)
+              │
+              └──── products (5)
+```
 
 
 | Table | Rows | Key Columns |
@@ -177,6 +186,7 @@ Run notebooks/phase3_sql_setup.ipynb
 
 **4. Run analysis:**
 Run notebooks/phase2_eda.ipynb
+
 Run notebooks/phase5_rfm.ipynb
 
 **5. Open dashboard:**
